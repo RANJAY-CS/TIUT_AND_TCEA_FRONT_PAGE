@@ -227,7 +227,14 @@ panel.addEventListener('click',e=>{
   if(b.dataset.college){load(b.dataset.college==='tcea'?TEMPLATE_TCEA:TEMPLATE_TIUT);go(2);}
   else if(b.dataset.go)go(Number(b.dataset.go));
   else if(b.id==='print'){try{window.print();}catch(err){}}
-  else if(b.dataset.preset){Object.assign(S,{bgType:'solid',oWidth:0,fFillOn:false,fShadow:0,ls:0},PRESETS[b.dataset.preset]);sync();render();save();}
+  else if(b.dataset.preset){
+    if(S.logo === LOGO_TIUT_MIDNIGHT) {
+      S.logo = S.format === 'tcea' ? LOGO_TCEA : LOGO_TIUT;
+      S.logoSize = S.format === 'tcea' ? 210 : 230;
+    }
+    Object.assign(S,{bgType:'solid',oWidth:0,fFillOn:false,fShadow:0,ls:0},PRESETS[b.dataset.preset]);
+    sync();render();save();
+  }
   else if(b.dataset.add){S[b.dataset.add].push({l:'',v:''});rows();render();save();}
   else if(b.dataset.del){S[b.dataset.del].splice(Number(b.dataset.i),1);rows();render();save();}
   else if(b.dataset.clear){['assignNo','title','subtitle','courseTitle','courseCode','date'].forEach(k=>S[k]='');S.stu.forEach(r=>r.v='');S.tea.forEach(r=>r.v='');rows();sync();render();save();}
