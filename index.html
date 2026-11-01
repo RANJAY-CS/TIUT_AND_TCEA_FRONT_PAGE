@@ -2,29 +2,38 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <title>Pro Academic Cover Studio</title>
-  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Inter:wght@400;600;700&family=Montserrat:wght@500;700&family=Playfair+Display:ital,wght@0,600;0,700;1,400&family=Times+New+Roman&display=swap" rel="stylesheet">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Front Page Generator - 2 Presets + Unlimited Studio</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Inter:wght@400;500;600;700&family=Montserrat:wght@500;600;700;800&family=Playfair+Display:wght@600;700&family=Times+New+Roman&display=swap" rel="stylesheet">
   <style>
     :root {
+      /* Default Variables controlled by Preset 1, Preset 2, or Unlimited Mode */
       --page-bg: #ffffff;
       --primary-color: #1e293b;
-      --accent-color: #2563eb;
+      --accent-color: #b45309;
       --text-color: #0f172a;
       --font-heading: 'Cinzel', serif;
-      --font-body: 'Inter', sans-serif;
+      --font-body: 'Times New Roman', serif;
       --border-style: double;
       --border-width: 6px;
       --border-color: #1e293b;
       --border-radius: 0px;
-      --page-padding: 36px;
-      --outer-margin: 20px;
+      --outer-margin: 18px;
+      --inner-padding: 34px;
       --heading-scale: 1;
+      --body-scale: 1;
       --line-spacing: 1.5;
       --letter-spacing: 0.5px;
-      --logo-size: 100px;
+      --logo-size: 105px;
       --wm-opacity: 0.06;
       --wm-size: 320px;
       --wm-rotate: 0deg;
+      --box-bg: rgba(255, 255, 255, 0.75);
+      --box-border-width: 1.5px;
+      --box-radius: 6px;
+      --badge-bg: #1e293b;
+      --badge-text: #ffffff;
+      --badge-radius: 4px;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -37,15 +46,17 @@
       overflow: hidden;
     }
 
-    /* Left Sidebar Controls */
-    .studio-sidebar {
-      width: 390px;
+    /* ================= LEFT PANEL ================= */
+    .sidebar {
+      width: 410px;
       background: #1e293b;
       border-right: 1px solid #334155;
       display: flex;
       flex-direction: column;
       height: 100vh;
+      z-index: 10;
     }
+
     .sidebar-header {
       padding: 16px 20px;
       background: #0f172a;
@@ -54,76 +65,118 @@
       justify-content: space-between;
       align-items: center;
     }
-    .sidebar-header h2 { font-size: 16px; font-weight: 700; color: #38bdf8; }
-    
-    .tabs {
-      display: flex;
+    .sidebar-header h2 { font-size: 15px; font-weight: 700; color: #38bdf8; }
+
+    /* 3 Main Mode Selector Buttons (Preset 1, Preset 2, Unlimited Edit) */
+    .mode-switcher {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1.3fr;
+      gap: 6px;
+      padding: 12px;
       background: #0f172a;
       border-bottom: 1px solid #334155;
-      overflow-x: auto;
     }
-    .tab-btn {
-      flex: 1;
+    .mode-btn {
       padding: 10px 8px;
-      background: transparent;
-      border: none;
-      color: #94a3b8;
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
-      border-bottom: 2px solid transparent;
-      white-space: nowrap;
-    }
-    .tab-btn.active {
-      color: #38bdf8;
-      border-bottom-color: #38bdf8;
       background: #1e293b;
+      border: 1px solid #334155;
+      color: #94a3b8;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s;
+      text-align: center;
+    }
+    .mode-btn.active {
+      background: #2563eb;
+      color: #ffffff;
+      border-color: #3b82f6;
+      box-shadow: 0 0 12px rgba(37, 99, 235, 0.4);
+    }
+    .mode-btn.unlimited-btn.active {
+      background: linear-gradient(135deg, #7c3aed, #2563eb);
+      border-color: #a78bfa;
     }
 
-    .panel-container {
+    .sidebar-content {
       flex: 1;
       overflow-y: auto;
-      padding: 18px;
-    }
-    .tab-panel { display: none; flex-direction: column; gap: 14px; }
-    .tab-panel.active { display: flex; }
-
-    .control-group {
-      background: #0f172a;
-      padding: 12px;
-      border-radius: 8px;
-      border: 1px solid #334155;
-    }
-    .control-group label {
+      padding: 16px;
       display: flex;
-      justify-content: space-between;
-      font-size: 12px;
-      color: #cbd5e1;
-      margin-bottom: 6px;
-      font-weight: 600;
+      flex-direction: column;
+      gap: 14px;
     }
-    .control-row {
+
+    .section-card {
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 8px;
+      padding: 14px;
+    }
+    .section-card h3 {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: #38bdf8;
+      margin-bottom: 10px;
+      border-bottom: 1px solid #1e293b;
+      padding-bottom: 6px;
+    }
+
+    .form-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 10px;
     }
-    input[type="range"], select, input[type="text"] {
+    .form-group { margin-bottom: 10px; }
+    .form-group:last-child { margin-bottom: 0; }
+    .form-group label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: #cbd5e1;
+      margin-bottom: 4px;
+      font-weight: 600;
+    }
+
+    input[type="text"], select {
       width: 100%;
       padding: 7px 10px;
       background: #1e293b;
       border: 1px solid #475569;
       color: #fff;
-      border-radius: 6px;
+      border-radius: 5px;
       font-size: 12px;
     }
+    input[type="range"] { width: 100%; cursor: pointer; }
     input[type="color"] {
       width: 100%;
-      height: 32px;
+      height: 30px;
       border: none;
-      border-radius: 6px;
-      cursor: pointer;
+      border-radius: 4px;
       background: transparent;
+      cursor: pointer;
     }
+
+    /* Unlimited Studio Exclusive Panel */
+    #unlimitedControls {
+      display: none;
+      flex-direction: column;
+      gap: 14px;
+    }
+    #unlimitedControls.show { display: flex; }
+
+    .unlimited-banner {
+      background: rgba(124, 58, 237, 0.15);
+      border: 1px solid #7c3aed;
+      color: #ddd6fe;
+      padding: 10px 12px;
+      border-radius: 6px;
+      font-size: 11.5px;
+      line-height: 1.4;
+    }
+
     .btn {
       padding: 8px 12px;
       background: #2563eb;
@@ -133,25 +186,28 @@
       font-size: 12px;
       font-weight: 600;
       cursor: pointer;
-      transition: 0.15s;
     }
     .btn:hover { background: #1d4ed8; }
-    .btn-outline {
-      background: transparent;
+    .btn-sm {
+      padding: 6px 10px;
+      font-size: 11px;
+      background: #334155;
+      color: #f8fafc;
       border: 1px solid #475569;
-      color: #e2e8f0;
+      border-radius: 5px;
+      cursor: pointer;
     }
-    .btn-outline:hover { background: #334155; }
+    .btn-sm:hover { background: #475569; }
 
-    /* Right Workspace & A4 Canvas */
+    /* ================= RIGHT A4 PREVIEW ================= */
     .workspace {
       flex: 1;
       overflow-y: auto;
       display: flex;
       justify-content: center;
       align-items: flex-start;
-      padding: 32px;
-      background: radial-gradient(circle at center, #1e293b 0%, #0f172a 100%);
+      padding: 30px;
+      background: radial-gradient(circle at center, #1e293b 0%, #090d16 100%);
     }
 
     .a4-page {
@@ -160,43 +216,13 @@
       background: var(--page-bg);
       color: var(--text-color);
       padding: var(--outer-margin);
-      box-shadow: 0 25px 50px -12px rgba(0,0,0,0.7);
+      box-shadow: 0 25px 50px -12px rgba(0,0,0,0.75);
       position: relative;
       overflow: hidden;
       display: flex;
       flex-direction: column;
     }
 
-    .page-frame {
-      flex: 1;
-      border: var(--border-width) var(--border-style) var(--border-color);
-      border-radius: var(--border-radius);
-      padding: var(--page-padding);
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      align-items: center;
-      text-align: center;
-      position: relative;
-      z-index: 2;
-      line-height: var(--line-spacing);
-      letter-spacing: var(--letter-spacing);
-      font-family: var(--font-body);
-    }
-
-    /* Corner Ornaments */
-    .page-frame.ornate::before, .page-frame.ornate::after {
-      content: '';
-      position: absolute;
-      width: 28px;
-      height: 28px;
-      border: 3px solid var(--accent-color);
-      pointer-events: none;
-    }
-    .page-frame.ornate::before { top: 8px; left: 8px; border-right: none; border-bottom: none; }
-    .page-frame.ornate::after { bottom: 8px; right: 8px; border-left: none; border-top: none; }
-
-    /* Watermark */
     .watermark {
       position: absolute;
       top: 50%;
@@ -208,97 +234,152 @@
       z-index: 1;
     }
 
-    /* Editable Elements */
-    [contenteditable="true"] {
-      outline: none;
-      border-radius: 4px;
-      transition: background 0.15s, box-shadow 0.15s;
-      padding: 2px 4px;
-    }
-    [contenteditable="true"]:hover {
-      background: rgba(37, 99, 235, 0.06);
-      box-shadow: 0 0 0 1px rgba(37, 99, 235, 0.3);
-    }
-    [contenteditable="true"]:focus {
-      background: rgba(37, 99, 235, 0.1);
-      box-shadow: 0 0 0 2px #2563eb;
+    .page-frame {
+      flex: 1;
+      border: var(--border-width) var(--border-style) var(--border-color);
+      border-radius: var(--border-radius);
+      padding: var(--inner-padding);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      text-align: center;
+      position: relative;
+      z-index: 2;
+      line-height: var(--line-spacing);
+      letter-spacing: var(--letter-spacing);
+      font-family: var(--font-body);
+      font-size: calc(14px * var(--body-scale));
     }
 
-    .uni-title {
+    /* Corner Ornaments for Classic Preset / Toggle */
+    .page-frame.ornate::before, .page-frame.ornate::after {
+      content: '';
+      position: absolute;
+      width: 26px;
+      height: 26px;
+      border: 3px solid var(--accent-color);
+      pointer-events: none;
+    }
+    .page-frame.ornate::before { top: 8px; left: 8px; border-right: none; border-bottom: none; }
+    .page-frame.ornate::after { bottom: 8px; right: 8px; border-left: none; border-top: none; }
+
+    /* Draggable & Editable Blocks in Unlimited Mode */
+    .unlimited-active [contenteditable="true"] {
+      cursor: text;
+      border-radius: 4px;
+      transition: 0.15s;
+    }
+    .unlimited-active [contenteditable="true"]:hover {
+      outline: 1px dashed #3b82f6;
+      background: rgba(59, 130, 246, 0.05);
+    }
+    .unlimited-active [contenteditable="true"]:focus {
+      outline: 2px solid #2563eb;
+      background: rgba(59, 130, 246, 0.08);
+    }
+
+    .uni-name {
       font-family: var(--font-heading);
-      font-size: calc(26px * var(--heading-scale));
+      font-size: calc(25px * var(--heading-scale));
       color: var(--primary-color);
-      font-weight: 700;
+      font-weight: 800;
       text-transform: uppercase;
     }
-    .dept-title {
-      font-size: calc(15px * var(--heading-scale));
+    .dept-name {
+      font-size: calc(14px * var(--heading-scale));
       color: var(--accent-color);
-      font-weight: 600;
-      margin-top: 4px;
+      font-weight: 700;
+      letter-spacing: 1.2px;
+      margin-top: 5px;
+      text-transform: uppercase;
     }
     .logo-img {
       width: var(--logo-size);
       height: auto;
       object-fit: contain;
-      margin: 12px 0;
-    }
-    .doc-badge {
-      display: inline-block;
-      padding: 6px 22px;
-      background: var(--primary-color);
-      color: #ffffff;
-      font-weight: 700;
-      font-size: calc(14px * var(--heading-scale));
-      border-radius: 30px;
-      text-transform: uppercase;
-      letter-spacing: 2px;
       margin: 10px 0;
     }
-    .assignment-topic {
+    .doc-type-badge {
+      display: inline-block;
+      padding: 6px 22px;
+      background: var(--badge-bg);
+      color: var(--badge-text);
+      border-radius: var(--badge-radius);
       font-family: var(--font-heading);
-      font-size: calc(22px * var(--heading-scale));
-      color: var(--primary-color);
+      font-weight: 700;
+      font-size: calc(13px * var(--heading-scale));
+      letter-spacing: 2px;
+      text-transform: uppercase;
       margin: 8px 0;
+    }
+    .topic-title {
+      font-family: var(--font-heading);
+      font-size: calc(21px * var(--heading-scale));
+      color: var(--primary-color);
+      margin: 8px auto;
       padding-bottom: 8px;
       border-bottom: 2px solid var(--accent-color);
-      width: 85%;
+      width: 88%;
     }
 
-    /* Two-Column Submission Grid */
-    .submission-grid {
+    /* Submission Details Grid */
+    .sub-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 24px;
+      gap: 20px;
       width: 100%;
-      margin-top: 20px;
       text-align: left;
+      margin-top: 14px;
     }
     .sub-box {
-      border: 1.5px solid var(--border-color);
-      border-radius: 8px;
+      background: var(--box-bg);
+      border: var(--box-border-width) solid var(--border-color);
+      border-radius: var(--box-radius);
       padding: 14px;
-      background: rgba(255,255,255,0.6);
     }
     .sub-box h4 {
       font-family: var(--font-heading);
       color: var(--primary-color);
-      border-bottom: 1px solid var(--accent-color);
-      padding-bottom: 6px;
+      border-bottom: 1.5px solid var(--accent-color);
+      padding-bottom: 5px;
       margin-bottom: 8px;
-      font-size: 14px;
+      font-size: calc(13px * var(--heading-scale));
       text-transform: uppercase;
     }
     .meta-row {
       display: flex;
       justify-content: space-between;
-      font-size: 13px;
-      margin-bottom: 4px;
+      margin-bottom: 5px;
+      gap: 8px;
     }
+
+    /* Floating Mini Toolbar for Unlimited Mode Text Selection */
+    .floating-toolbar {
+      position: fixed;
+      display: none;
+      background: #0f172a;
+      border: 1px solid #475569;
+      padding: 5px;
+      border-radius: 6px;
+      gap: 4px;
+      z-index: 1000;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+    }
+    .floating-toolbar button {
+      background: #1e293b;
+      border: none;
+      color: #fff;
+      padding: 4px 8px;
+      border-radius: 4px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .floating-toolbar button:hover { background: #3b82f6; }
 
     @media print {
       body { background: none; }
-      .studio-sidebar { display: none; }
+      .sidebar, .floating-toolbar { display: none !important; }
       .workspace { padding: 0; }
       .a4-page { box-shadow: none; width: 100%; height: 100vh; }
     }
@@ -306,178 +387,206 @@
 </head>
 <body>
 
-  <!-- LEFT CUSTOMIZATION STUDIO -->
-  <aside class="studio-sidebar">
+  <!-- Floating Rich-Text Toolbar (Active in Unlimited Mode) -->
+  <div class="floating-toolbar" id="floatBar">
+    <button onclick="document.execCommand('bold')"><b>B</b></button>
+    <button onclick="document.execCommand('italic')"><i>I</i></button>
+    <button onclick="document.execCommand('underline')"><u>U</u></button>
+    <button onclick="document.execCommand('justifyLeft')">Left</button>
+    <button onclick="document.execCommand('justifyCenter')">Center</button>
+    <input type="color" style="width:24px;height:24px;" onchange="document.execCommand('foreColor', false, this.value)" title="Selected Text Color">
+  </div>
+
+  <!-- LEFT SIDEBAR -->
+  <aside class="sidebar">
     <div class="sidebar-header">
-      <h2>Cover Page Studio</h2>
-      <button class="btn" onclick="window.print()">Export PDF</button>
+      <h2>Academic Cover Studio</h2>
+      <button class="btn" onclick="window.print()">Print / Save PDF</button>
     </div>
 
-    <div class="tabs">
-      <button class="tab-btn active" onclick="switchTab(event, 'tab-presets')">Presets</button>
-      <button class="tab-btn" onclick="switchTab(event, 'tab-frame')">Frame & Page</button>
-      <button class="tab-btn" onclick="switchTab(event, 'tab-typo')">Typography</button>
-      <button class="tab-btn" onclick="switchTab(event, 'tab-brand')">Logo & Blocks</button>
+    <!-- 3 OPTIONS: PRESET 1 | PRESET 2 | UNLIMITED EDIT (LAST TAB) -->
+    <div class="mode-switcher">
+      <button class="mode-btn active" id="btnPreset1" onclick="selectMode('preset1')">Preset 1<br><small style="font-weight:400;font-size:10px;">Classic Frame</small></button>
+      <button class="mode-btn" id="btnPreset2" onclick="selectMode('preset2')">Preset 2<br><small style="font-weight:400;font-size:10px;">Modern Clean</small></button>
+      <button class="mode-btn unlimited-btn" id="btnUnlimited" onclick="selectMode('unlimited')">3. Unlimited Edit<br><small style="font-weight:400;font-size:10px;">100% Custom Studio</small></button>
     </div>
 
-    <div class="panel-container">
-      <!-- 1. PRESETS & THEMES -->
-      <div id="tab-presets" class="tab-panel active">
-        <div class="control-group">
-          <label>Quick Style Presets</label>
-          <div class="control-row">
-            <button class="btn btn-outline" onclick="applyPreset('classic')">Classic Royal</button>
-            <button class="btn btn-outline" onclick="applyPreset('modern')">Minimal Modern</button>
-            <button class="btn btn-outline" onclick="applyPreset('ieee')">IEEE Academic</button>
-            <button class="btn btn-outline" onclick="applyPreset('cyber')">Tech Navy</button>
+    <div class="sidebar-content">
+      <!-- STANDARD DATA INPUTS (Works in all 3 modes) -->
+      <div class="section-card">
+        <h3>Quick Page Details</h3>
+        <div class="form-group">
+          <label>University / Institution</label>
+          <input type="text" value="TECHNO INDIA UNIVERSITY, TRIPURA" oninput="syncText('uniText', this.value)">
+        </div>
+        <div class="form-group">
+          <label>Department</label>
+          <input type="text" value="DEPARTMENT OF COMPUTER SCIENCE & ENGINEERING" oninput="syncText('deptText', this.value)">
+        </div>
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Document Badge</label>
+            <input type="text" value="ASSIGNMENT REPORT" oninput="syncText('badgeText', this.value)">
+          </div>
+          <div class="form-group">
+            <label>Course & Code</label>
+            <input type="text" value="Course Code: CSE-101 | Sem: I" oninput="syncText('courseText', this.value)">
           </div>
         </div>
+        <div class="form-group">
+          <label>Title / Topic</label>
+          <input type="text" value="Fundamentals of C Programming & Data Structures" oninput="syncText('topicText', this.value)">
+        </div>
+        <div class="form-group">
+          <label>Upload Logo / Crest</label>
+          <input type="file" accept="image/*" onchange="uploadLogo(event)" style="font-size:11px;">
+        </div>
+      </div>
 
-        <div class="control-group">
-          <label>Color Palette</label>
-          <div class="control-row">
-            <div>
+      <!-- ================= UNLIMITED EDIT STUDIO (ONLY VISIBLE ON 3RD TAB) ================= -->
+      <div id="unlimitedControls">
+        <div class="unlimited-banner">
+          ✨ <b>Unlimited Mode Unlocked:</b> Click any text directly on the A4 page to rewrite it, highlight words to format them, or use the sliders below to customize every pixel.
+        </div>
+
+        <!-- 1. Colors & Backgrounds -->
+        <div class="section-card">
+          <h3>1. Unlimited Colors & Theme</h3>
+          <div class="form-grid">
+            <div class="form-group">
               <label>Primary Heading</label>
-              <input type="color" value="#1e293b" oninput="setVar('--primary-color', this.value)">
+              <input type="color" value="#1e293b" oninput="setCSS('--primary-color', this.value)">
             </div>
-            <div>
-              <label>Accent / Dividers</label>
-              <input type="color" value="#2563eb" oninput="setVar('--accent-color', this.value)">
+            <div class="form-group">
+              <label>Accent / Lines</label>
+              <input type="color" value="#b45309" oninput="setCSS('--accent-color', this.value)">
             </div>
-            <div>
-              <label>Body Text</label>
-              <input type="color" value="#0f172a" oninput="setVar('--text-color', this.value)">
+            <div class="form-group">
+              <label>Body Text Color</label>
+              <input type="color" value="#0f172a" oninput="setCSS('--text-color', this.value)">
             </div>
-            <div>
-              <label>Page Paper Tint</label>
-              <input type="color" value="#ffffff" oninput="setVar('--page-bg', this.value)">
+            <div class="form-group">
+              <label>Paper Background</label>
+              <input type="color" value="#ffffff" oninput="setCSS('--page-bg', this.value)">
             </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- 2. FRAME, BORDERS & SPACING -->
-      <div id="tab-frame" class="tab-panel">
-        <div class="control-group">
-          <label>Border Style</label>
-          <select onchange="setVar('--border-style', this.value)">
-            <option value="double" selected>Double Line (Classic)</option>
-            <option value="solid">Solid Clean</option>
-            <option value="dashed">Dashed Blueprint</option>
-            <option value="groove">3D Groove</option>
-            <option value="ridge">Ornate Ridge</option>
-            <option value="none">Borderless Minimal</option>
-          </select>
-        </div>
-
-        <div class="control-group">
-          <div class="control-row">
-            <div>
+            <div class="form-group">
+              <label>Badge Fill Color</label>
+              <input type="color" value="#1e293b" oninput="setCSS('--badge-bg', this.value)">
+            </div>
+            <div class="form-group">
               <label>Border Color</label>
-              <input type="color" value="#1e293b" oninput="setVar('--border-color', this.value)">
+              <input type="color" value="#1e293b" oninput="setCSS('--border-color', this.value)">
             </div>
-            <div>
+          </div>
+        </div>
+
+        <!-- 2. Frame, Borders & Corners -->
+        <div class="section-card">
+          <h3>2. Frame, Borders & Margins</h3>
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Border Style</label>
+              <select onchange="setCSS('--border-style', this.value)">
+                <option value="double">Double Line</option>
+                <option value="solid">Solid Line</option>
+                <option value="dashed">Dashed Line</option>
+                <option value="dotted">Dotted Line</option>
+                <option value="groove">3D Groove</option>
+                <option value="ridge">3D Ridge</option>
+                <option value="none">No Border</option>
+              </select>
+            </div>
+            <div class="form-group">
               <label>Corner Ornaments</label>
-              <button class="btn btn-outline" style="width:100%" onclick="document.getElementById('pageFrame').classList.toggle('ornate')">Toggle Corners</button>
+              <button class="btn-sm" style="width:100%;height:31px;" onclick="document.getElementById('pageFrame').classList.toggle('ornate')">Toggle Corners</button>
             </div>
           </div>
-        </div>
 
-        <div class="control-group">
-          <label>Border Thickness <span id="bw-val">6px</span></label>
-          <input type="range" min="0" max="20" value="6" oninput="setVar('--border-width', this.value + 'px'); document.getElementById('bw-val').innerText = this.value + 'px'">
-        </div>
-
-        <div class="control-group">
-          <label>Corner Radius <span id="br-val">0px</span></label>
-          <input type="range" min="0" max="40" value="0" oninput="setVar('--border-radius', this.value + 'px'); document.getElementById('br-val').innerText = this.value + 'px'">
-        </div>
-
-        <div class="control-group">
-          <label>Outer Margin <span id="om-val">20px</span></label>
-          <input type="range" min="0" max="50" value="20" oninput="setVar('--outer-margin', this.value + 'px'); document.getElementById('om-val').innerText = this.value + 'px'">
-        </div>
-
-        <div class="control-group">
-          <label>Inner Padding <span id="ip-val">36px</span></label>
-          <input type="range" min="12" max="70" value="36" oninput="setVar('--page-padding', this.value + 'px'); document.getElementById('ip-val').innerText = this.value + 'px'">
-        </div>
-      </div>
-
-      <!-- 3. TYPOGRAPHY ENGINE -->
-      <div id="tab-typo" class="tab-panel">
-        <div class="control-group">
-          <label>Heading Font Family</label>
-          <select onchange="setVar('--font-heading', this.value)">
-            <option value="'Cinzel', serif">Cinzel (Academic Serif)</option>
-            <option value="'Playfair Display', serif">Playfair Display (Editorial)</option>
-            <option value="'Times New Roman', serif">Times New Roman (Standard)</option>
-            <option value="'Montserrat', sans-serif">Montserrat (Geometric Sans)</option>
-            <option value="'Inter', sans-serif">Inter (Modern Clean)</option>
-          </select>
-        </div>
-
-        <div class="control-group">
-          <label>Body Font Family</label>
-          <select onchange="setVar('--font-body', this.value)">
-            <option value="'Inter', sans-serif">Inter (Clean Sans)</option>
-            <option value="'Montserrat', sans-serif">Montserrat</option>
-            <option value="'Times New Roman', serif">Times New Roman</option>
-            <option value="'Playfair Display', serif">Playfair Display</option>
-          </select>
-        </div>
-
-        <div class="control-group">
-          <label>Upload Custom Font (.ttf / .otf)</label>
-          <input type="file" accept=".ttf,.otf,.woff" onchange="uploadCustomFont(event)" style="font-size:11px; color:#94a3b8;">
-        </div>
-
-        <div class="control-group">
-          <label>Heading Size Scale <span id="hs-val">1.0x</span></label>
-          <input type="range" min="0.7" max="1.5" step="0.05" value="1" oninput="setVar('--heading-scale', this.value); document.getElementById('hs-val').innerText = this.value + 'x'">
-        </div>
-
-        <div class="control-group">
-          <label>Line Height <span id="lh-val">1.5</span></label>
-          <input type="range" min="1.1" max="2.2" step="0.1" value="1.5" oninput="setVar('--line-spacing', this.value); document.getElementById('lh-val').innerText = this.value">
-        </div>
-
-        <div class="control-group">
-          <label>Letter Spacing <span id="ls-val">0.5px</span></label>
-          <input type="range" min="-1" max="5" step="0.5" value="0.5" oninput="setVar('--letter-spacing', this.value + 'px'); document.getElementById('ls-val').innerText = this.value + 'px'">
-        </div>
-      </div>
-
-      <!-- 4. LOGO, WATERMARK & DYNAMIC BLOCKS -->
-      <div id="tab-brand" class="tab-panel">
-        <div class="control-group">
-          <label>Upload University Logo</label>
-          <input type="file" accept="image/*" onchange="updateLogo(event)" style="font-size:11px;">
-          <label style="margin-top:8px;">Logo Size <span id="lg-val">100px</span></label>
-          <input type="range" min="50" max="200" value="100" oninput="setVar('--logo-size', this.value + 'px'); document.getElementById('lg-val').innerText = this.value + 'px'">
-        </div>
-
-        <div class="control-group">
-          <label>Watermark Opacity <span id="wm-val">0.06</span></label>
-          <input type="range" min="0" max="0.25" step="0.01" value="0.06" oninput="setVar('--wm-opacity', this.value); document.getElementById('wm-val').innerText = this.value">
-          <label style="margin-top:8px;">Watermark Rotation</label>
-          <input type="range" min="-45" max="45" value="0" oninput="setVar('--wm-rotate', this.value + 'deg')">
-        </div>
-
-        <div class="control-group">
-          <label>Submission Layout Style</label>
-          <div class="control-row">
-            <button class="btn btn-outline" onclick="setGridLayout('1fr 1fr')">2 Columns</button>
-            <button class="btn btn-outline" onclick="setGridLayout('1fr')">Stacked Full</button>
+          <div class="form-group">
+            <label>Border Width <span id="v-bw">6px</span></label>
+            <input type="range" min="0" max="20" value="6" oninput="setCSS('--border-width', this.value+'px'); getEl('v-bw').innerText=this.value+'px'">
+          </div>
+          <div class="form-group">
+            <label>Frame Corner Radius <span id="v-br">0px</span></label>
+            <input type="range" min="0" max="40" value="0" oninput="setCSS('--border-radius', this.value+'px'); getEl('v-br').innerText=this.value+'px'">
+          </div>
+          <div class="form-group">
+            <label>Outer Page Margin <span id="v-om">18px</span></label>
+            <input type="range" min="0" max="50" value="18" oninput="setCSS('--outer-margin', this.value+'px'); getEl('v-om').innerText=this.value+'px'">
+          </div>
+          <div class="form-group">
+            <label>Inner Frame Padding <span id="v-ip">34px</span></label>
+            <input type="range" min="10" max="70" value="34" oninput="setCSS('--inner-padding', this.value+'px'); getEl('v-ip').innerText=this.value+'px'">
           </div>
         </div>
 
-        <div class="control-group">
-          <label>Add Custom Fields Directly</label>
-          <div class="control-row">
-            <button class="btn" onclick="addMetaRow('submittedByBox')">+ Student Row</button>
-            <button class="btn" onclick="addMetaRow('submittedToBox')">+ Faculty Row</button>
+        <!-- 3. Typography & Custom Fonts -->
+        <div class="section-card">
+          <h3>3. Typography & Custom Fonts</h3>
+          <div class="form-group">
+            <label>Heading Font</label>
+            <select onchange="setCSS('--font-heading', this.value)">
+              <option value="'Cinzel', serif">Cinzel (Classic Academic)</option>
+              <option value="'Montserrat', sans-serif">Montserrat (Modern Bold)</option>
+              <option value="'Playfair Display', serif">Playfair Display (Royal)</option>
+              <option value="'Times New Roman', serif">Times New Roman</option>
+              <option value="'Inter', sans-serif">Inter (Minimal Sans)</option>
+            </select>
           </div>
+          <div class="form-group">
+            <label>Body Font</label>
+            <select onchange="setCSS('--font-body', this.value)">
+              <option value="'Times New Roman', serif">Times New Roman</option>
+              <option value="'Inter', sans-serif">Inter (Clean Sans)</option>
+              <option value="'Montserrat', sans-serif">Montserrat</option>
+              <option value="'Playfair Display', serif">Playfair Display</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Upload Any Custom Font (.ttf / .otf)</label>
+            <input type="file" accept=".ttf,.otf,.woff" onchange="loadUserFont(event)" style="font-size:11px;">
+          </div>
+          <div class="form-group">
+            <label>Heading Size Scale <span id="v-hs">1.0x</span></label>
+            <input type="range" min="0.6" max="1.6" step="0.05" value="1" oninput="setCSS('--heading-scale', this.value); getEl('v-hs').innerText=this.value+'x'">
+          </div>
+          <div class="form-group">
+            <label>Body Text Scale <span id="v-bs">1.0x</span></label>
+            <input type="range" min="0.7" max="1.4" step="0.05" value="1" oninput="setCSS('--body-scale', this.value); getEl('v-bs').innerText=this.value+'x'">
+          </div>
+          <div class="form-group">
+            <label>Line Spacing <span id="v-lh">1.5</span></label>
+            <input type="range" min="1.0" max="2.4" step="0.1" value="1.5" oninput="setCSS('--line-spacing', this.value); getEl('v-lh').innerText=this.value">
+          </div>
+        </div>
+
+        <!-- 4. Logo, Watermark & Layout Structure -->
+        <div class="section-card">
+          <h3>4. Logo, Watermark & Dynamic Rows</h3>
+          <div class="form-group">
+            <label>Center Logo Size <span id="v-ls">105px</span></label>
+            <input type="range" min="40" max="220" value="105" oninput="setCSS('--logo-size', this.value+'px'); getEl('v-ls').innerText=this.value+'px'">
+          </div>
+          <div class="form-group">
+            <label>Watermark Opacity <span id="v-wo">0.06</span></label>
+            <input type="range" min="0" max="0.3" step="0.01" value="0.06" oninput="setCSS('--wm-opacity', this.value); getEl('v-wo').innerText=this.value">
+          </div>
+          <div class="form-group">
+            <label>Watermark Size <span id="v-ws">320px</span></label>
+            <input type="range" min="120" max="550" value="320" oninput="setCSS('--wm-size', this.value+'px'); getEl('v-ws').innerText=this.value+'px'">
+          </div>
+          <div class="form-group">
+            <label>Watermark Rotation <span id="v-wr">0°</span></label>
+            <input type="range" min="-45" max="45" value="0" oninput="setCSS('--wm-rotate', this.value+'deg'); getEl('v-wr').innerText=this.value+'°'">
+          </div>
+
+          <div class="form-grid" style="margin-top:10px;">
+            <button class="btn-sm" onclick="addRow('leftBox')">+ Add Student Row</button>
+            <button class="btn-sm" onclick="addRow('rightBox')">+ Add Faculty Row</button>
+            <button class="btn-sm" onclick="setCols('1fr 1fr')">2-Column Boxes</button>
+            <button class="btn-sm" onclick="setCols('1fr')">Stacked Boxes</button>
+          </div>
+          <button class="btn-sm" style="width:100%;margin-top:8px;" onclick="addCustomSection()">+ Insert Custom Free-Text Block</button>
         </div>
       </div>
     </div>
@@ -485,49 +594,48 @@
 
   <!-- RIGHT LIVE A4 WORKSPACE -->
   <main class="workspace">
-    <div class="a4-page" id="a4Canvas">
-      <!-- Background Watermark -->
-      <img id="wmImage" class="watermark" src="https://upload.wikimedia.org/wikipedia/commons/thumb/a/a7/React-icon.svg/512px-React-icon.svg.png" alt="Watermark">
+    <div class="a4-page" id="a4Page">
+      <img id="wmImg" class="watermark" src="https://upload.wikimedia.org/wikipedia/commons/thumb/a/a7/React-icon.svg/512px-React-icon.svg.png" alt="Watermark">
 
       <div class="page-frame ornate" id="pageFrame">
-        <!-- Top Header Block -->
+        <!-- Header Section -->
         <div style="width:100%;">
-          <h1 class="uni-title" contenteditable="true">TECHNO INDIA UNIVERSITY, TRIPURA</h1>
-          <p class="dept-title" contenteditable="true">DEPARTMENT OF COMPUTER SCIENCE & ENGINEERING</p>
+          <h1 class="uni-name" id="uniText" contenteditable="false">TECHNO INDIA UNIVERSITY, TRIPURA</h1>
+          <p class="dept-name" id="deptText" contenteditable="false">DEPARTMENT OF COMPUTER SCIENCE & ENGINEERING</p>
         </div>
 
-        <!-- Center Logo & Course Info -->
-        <div style="width:100%; display:flex; flex-direction:column; align-items:center;">
-          <img id="mainLogo" class="logo-img" src="https://upload.wikimedia.org/wikipedia/commons/thumb/a/a7/React-icon.svg/512px-React-icon.svg.png" alt="Logo">
-          <div class="doc-badge" contenteditable="true">LAB ASSIGNMENT REPORT</div>
-          <h2 class="assignment-topic" contenteditable="true">Design & Analysis of Data Structures in C</h2>
-          <p contenteditable="true" style="font-weight:600; margin-top:6px;">Course Code: TIU-CSE-101 | Semester: I</p>
+        <!-- Middle Logo & Assignment Topic -->
+        <div id="middleContainer" style="width:100%; display:flex; flex-direction:column; align-items:center;">
+          <img id="logoImg" class="logo-img" src="https://upload.wikimedia.org/wikipedia/commons/thumb/a/a7/React-icon.svg/512px-React-icon.svg.png" alt="University Logo">
+          <div class="doc-type-badge" id="badgeText" contenteditable="false">ASSIGNMENT REPORT</div>
+          <h2 class="topic-title" id="topicText" contenteditable="false">Fundamentals of C Programming & Data Structures</h2>
+          <p id="courseText" contenteditable="false" style="font-weight:700; margin-top:6px;">Course Code: CSE-101 | Sem: I</p>
         </div>
 
-        <!-- Bottom Submission Boxes -->
+        <!-- Bottom Submission Details -->
         <div style="width:100%;">
-          <div class="submission-grid" id="subGrid">
-            <div class="sub-box" id="submittedByBox">
-              <h4 contenteditable="true">Submitted By</h4>
-              <div class="meta-row"><strong contenteditable="true">Name:</strong> <span contenteditable="true">Ranjay Das</span></div>
-              <div class="meta-row"><strong contenteditable="true">Program:</strong> <span contenteditable="true">B.Tech CSE (1st Year)</span></div>
-              <div class="meta-row"><strong contenteditable="true">Roll / ID:</strong> <span contenteditable="true">26CSE001</span></div>
-              <div class="meta-row"><strong contenteditable="true">Section:</strong> <span contenteditable="true">A</span></div>
+          <div class="sub-grid" id="subGrid">
+            <div class="sub-box" id="leftBox">
+              <h4 contenteditable="false">Submitted By</h4>
+              <div class="meta-row"><strong contenteditable="false">Name:</strong> <span contenteditable="false">Ranjay Das</span></div>
+              <div class="meta-row"><strong contenteditable="false">Program:</strong> <span contenteditable="false">B.Tech in CSE</span></div>
+              <div class="meta-row"><strong contenteditable="false">Roll No:</strong> <span contenteditable="false">26CSE001</span></div>
+              <div class="meta-row"><strong contenteditable="false">Year / Sem:</strong> <span contenteditable="false">1st Year / Sem I</span></div>
             </div>
 
-            <div class="sub-box" id="submittedToBox">
-              <h4 contenteditable="true">Submitted To</h4>
-              <div class="meta-row"><strong contenteditable="true">Faculty Name:</strong> <span contenteditable="true">Prof. A. Sharma</span></div>
-              <div class="meta-row"><strong contenteditable="true">Designation:</strong> <span contenteditable="true">Assistant Professor</span></div>
-              <div class="meta-row"><strong contenteditable="true">Department:</strong> <span contenteditable="true">Computer Science & Engg.</span></div>
-              <div class="meta-row"><strong contenteditable="true">Session:</strong> <span contenteditable="true">2026 - 2027</span></div>
+            <div class="sub-box" id="rightBox">
+              <h4 contenteditable="false">Submitted To</h4>
+              <div class="meta-row"><strong contenteditable="false">Faculty Name:</strong> <span contenteditable="false">Prof. S. Chatterjee</span></div>
+              <div class="meta-row"><strong contenteditable="false">Designation:</strong> <span contenteditable="false">Assistant Professor</span></div>
+              <div class="meta-row"><strong contenteditable="false">Department:</strong> <span contenteditable="false">Dept. of CSE</span></div>
+              <div class="meta-row"><strong contenteditable="false">Academic Year:</strong> <span contenteditable="false">2026 - 2027</span></div>
             </div>
           </div>
 
-          <!-- Footer Date / Location -->
-          <div style="margin-top: 22px; padding-top: 10px; border-top: 1px dashed var(--border-color); display:flex; justify-content:space-between; font-size:13px; font-weight:600;">
-            <span contenteditable="true">Location: Agartala, Tripura</span>
-            <span contenteditable="true">Date of Submission: 01 / 11 / 2026</span>
+          <!-- Footer Date & Place -->
+          <div style="margin-top:20px; padding-top:10px; border-top:1.5px dashed var(--border-color); display:flex; justify-content:space-between; font-weight:700; font-size:13px;">
+            <span contenteditable="false">Place: Agartala, Tripura</span>
+            <span contenteditable="false">Date of Submission: 01 / 11 / 2026</span>
           </div>
         </div>
       </div>
@@ -536,80 +644,131 @@
 
   <script>
     const root = document.documentElement;
+    const getEl = id => document.getElementById(id);
+    const setCSS = (prop, val) => root.style.setProperty(prop, val);
 
-    function setVar(name, val) {
-      root.style.setProperty(name, val);
+    function syncText(id, val) {
+      getEl(id).innerText = val;
     }
 
-    function switchTab(e, tabId) {
-      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
-      e.target.classList.add('active');
-      document.getElementById(tabId).classList.add('active');
-    }
-
-    function updateLogo(e) {
+    function uploadLogo(e) {
       const file = e.target.files[0];
       if (!file) return;
       const url = URL.createObjectURL(file);
-      document.getElementById('mainLogo').src = url;
-      document.getElementById('wmImage').src = url;
+      getEl('logoImg').src = url;
+      getEl('wmImg').src = url;
     }
 
-    async function uploadCustomFont(e) {
-      const file = e.target.files[0];
-      if (!file) return;
-      const buffer = await file.arrayBuffer();
-      const font = new FontFace('CustomUserFont', buffer);
-      await font.load();
-      document.fonts.add(font);
-      setVar('--font-heading', 'CustomUserFont');
+    // Switch between Preset 1, Preset 2, and Option 3 (Unlimited Studio)
+    function selectMode(mode) {
+      document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+      const frame = getEl('pageFrame');
+      const unlimitedPanel = getEl('unlimitedControls');
+      const a4 = getEl('a4Page');
+
+      if (mode === 'preset1') {
+        getEl('btnPreset1').classList.add('active');
+        unlimitedPanel.classList.remove('show');
+        a4.classList.remove('unlimited-active');
+        toggleEditable(false);
+
+        // Preset 1: Classic Royal Academic Frame
+        setCSS('--page-bg', '#ffffff');
+        setCSS('--primary-color', '#1e293b');
+        setCSS('--accent-color', '#b45309');
+        setCSS('--text-color', '#0f172a');
+        setCSS('--font-heading', "'Cinzel', serif");
+        setCSS('--font-body', "'Times New Roman', serif");
+        setCSS('--border-style', 'double');
+        setCSS('--border-width', '6px');
+        setCSS('--border-color', '#1e293b');
+        setCSS('--border-radius', '0px');
+        setCSS('--badge-bg', '#1e293b');
+        setCSS('--badge-radius', '4px');
+        frame.classList.add('ornate');
+      } 
+      else if (mode === 'preset2') {
+        getEl('btnPreset2').classList.add('active');
+        unlimitedPanel.classList.remove('show');
+        a4.classList.remove('unlimited-active');
+        toggleEditable(false);
+
+        // Preset 2: Modern Minimal Corporate/Engineering
+        setCSS('--page-bg', '#ffffff');
+        setCSS('--primary-color', '#0f172a');
+        setCSS('--accent-color', '#2563eb');
+        setCSS('--text-color', '#1e293b');
+        setCSS('--font-heading', "'Montserrat', sans-serif");
+        setCSS('--font-body', "'Inter', sans-serif");
+        setCSS('--border-style', 'solid');
+        setCSS('--border-width', '2px');
+        setCSS('--border-color', '#cbd5e1');
+        setCSS('--border-radius', '14px');
+        setCSS('--badge-bg', '#2563eb');
+        setCSS('--badge-radius', '30px');
+        frame.classList.remove('ornate');
+      } 
+      else if (mode === 'unlimited') {
+        getEl('btnUnlimited').classList.add('active');
+        unlimitedPanel.classList.add('show');
+        a4.classList.add('unlimited-active');
+        toggleEditable(true);
+      }
     }
 
-    function setGridLayout(cols) {
-      document.getElementById('subGrid').style.gridTemplateColumns = cols;
+    function toggleEditable(state) {
+      document.querySelectorAll('#a4Page [contenteditable]').forEach(el => {
+        el.setAttribute('contenteditable', state ? 'true' : 'false');
+      });
     }
 
-    function addMetaRow(boxId) {
-      const box = document.getElementById(boxId);
+    function addRow(boxId) {
+      const box = getEl(boxId);
       const row = document.createElement('div');
       row.className = 'meta-row';
-      row.innerHTML = `<strong contenteditable="true">Custom Label:</strong> <span contenteditable="true">Click to edit</span>`;
+      row.innerHTML = `<strong contenteditable="true">Custom Field:</strong> <span contenteditable="true">Click to edit</span> <span style="color:#ef4444;cursor:pointer;font-size:11px;" onclick="this.parentElement.remove()" title="Remove row">✕</span>`;
       box.appendChild(row);
     }
 
-    function applyPreset(type) {
-      const frame = document.getElementById('pageFrame');
-      if (type === 'classic') {
-        setVar('--primary-color', '#1e293b');
-        setVar('--accent-color', '#b45309');
-        setVar('--border-style', 'double');
-        setVar('--border-width', '6px');
-        setVar('--font-heading', "'Cinzel', serif");
-        frame.classList.add('ornate');
-      } else if (type === 'modern') {
-        setVar('--primary-color', '#0f172a');
-        setVar('--accent-color', '#3b82f6');
-        setVar('--border-style', 'solid');
-        setVar('--border-width', '2px');
-        setVar('--font-heading', "'Montserrat', sans-serif");
-        frame.classList.remove('ornate');
-      } else if (type === 'ieee') {
-        setVar('--primary-color', '#000000');
-        setVar('--accent-color', '#000000');
-        setVar('--border-style', 'none');
-        setVar('--border-width', '0px');
-        setVar('--font-heading', "'Times New Roman', serif");
-        frame.classList.remove('ornate');
-      } else if (type === 'cyber') {
-        setVar('--primary-color', '#1e3a8a');
-        setVar('--accent-color', '#0284c7');
-        setVar('--border-style', 'ridge');
-        setVar('--border-width', '8px');
-        setVar('--font-heading', "'Montserrat', sans-serif");
-        frame.classList.add('ornate');
-      }
+    function setCols(cols) {
+      getEl('subGrid').style.gridTemplateColumns = cols;
     }
+
+    function addCustomSection() {
+      const container = getEl('middleContainer');
+      const block = document.createElement('div');
+      block.style.cssText = 'margin-top:10px; padding:6px 12px; border:1px dashed var(--accent-color); border-radius:4px; width:80%;';
+      block.innerHTML = `<span contenteditable="true">Custom Text Block (Click to edit or drag)</span> <span style="color:#ef4444;cursor:pointer;float:right;font-size:11px;" onclick="this.parentElement.remove()">✕</span>`;
+      container.appendChild(block);
+    }
+
+    async function loadUserFont(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const buffer = await file.arrayBuffer();
+      const customFont = new FontFace('UploadedFont', buffer);
+      await customFont.load();
+      document.fonts.add(customFont);
+      setCSS('--font-heading', 'UploadedFont');
+    }
+
+    // Show floating toolbar when selecting text in Unlimited Mode
+    document.addEventListener('selectionchange', () => {
+      const floatBar = getEl('floatBar');
+      if (!getEl('a4Page').classList.contains('unlimited-active')) {
+        floatBar.style.display = 'none';
+        return;
+      }
+      const sel = window.getSelection();
+      if (sel.rangeCount > 0 && !sel.isCollapsed && getEl('a4Page').contains(sel.anchorNode)) {
+        const rect = sel.getRangeAt(0).getBoundingClientRect();
+        floatBar.style.display = 'flex';
+        floatBar.style.top = (rect.top - 42) + 'px';
+        floatBar.style.left = rect.left + 'px';
+      } else {
+        floatBar.style.display = 'none';
+      }
+    });
   </script>
 </body>
 </html>
