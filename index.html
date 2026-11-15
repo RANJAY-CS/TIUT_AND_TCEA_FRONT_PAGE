@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-P0/dIbGgDq7GdD2wmdfUZem7q2O8JwS4Ktu04QzmDWQ='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data:; connect-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; media-src 'none'; manifest-src 'none'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-rDuwBi597YWvSHurFbDw4JI/Req7EAmIlSMkMo/UME0='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data:; connect-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; media-src 'none'; manifest-src 'none'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="X-Content-Type-Options" content="nosniff">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -148,7 +148,14 @@ body[data-step="4"] .paper [data-el]{cursor:pointer}.sel{outline:2px dashed var(
   .quick-actions {display:flex;flex-wrap:wrap;gap:10px;margin:14px 0}
   .panel .quick-actions .big {margin:0;flex:1 1 220px;width:auto}
   .panel .quick-actions .preview-link {display:none}
-  .preset-group {margin:0 0 16px}
+  .preset-group {margin:0 0 13px}
+  .style-options {margin-top:15px}
+  .pane details.style-options {padding-inline:12px}
+  .style-options > summary {min-height:44px;padding:11px 0;line-height:1.45}
+  .style-options > summary > small {float:right;color:var(--muted);font-weight:500}
+  .style-options .preset-card {flex-direction:row;align-items:center;gap:8px;font-size:13px;line-height:1.3}
+  .style-options .preset-swatch {flex:0 0 22px;height:21px;border-radius:5px}
+  .style-options .preset-swatch::before {width:12px;height:7px;border-block-width:1px}
   .preset-group h3 {margin:12px 0 8px}
   .preset-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
   .panel .preset-card {display:flex;flex-direction:column;align-items:stretch;gap:7px;padding:8px;text-align:left;overflow-wrap:anywhere}
@@ -618,20 +625,24 @@ function DESIGN(){
 
   const two=(a,b)=>'<div class="two">'+a+b+'</div>',H=t=>'<h3>'+t+'</h3>',D=(t,c)=>'<details><summary>'+t+'</summary><div class="g">'+c+'</div></details>';
   const arrow=(p,d,t)=>'<button type="button" data-nudge="'+p+':'+d+'">'+t+'</button>';
-  const tabs=[['looks','🎨 Looks'],['edit','✏️ Edit part'],['add','➕ Add'],['page','⚙️ Page']];
-  return '<div class="tabbar">'+tabs.map(t=>'<button type="button" data-tab="'+t[0]+'" aria-pressed="'+(t[0]==='looks')+'">'+t[1]+'</button>').join('')+'</div>'+
-
-  '<div class="pane" data-pane="looks"><p class="lead">Start with a ready-made style, then change anything you like.</p>'+
-     presetGroups.map(([label,names])=>'<section class="preset-group"><h3>'+label+'</h3><div class="preset-grid">'+names.map(name=>{
+  const quickStyles=['Classic Blue','Plain Black (PDF)','Forest & Ivory','Lavender Wash'];
+  const styleCards=names=>'<div class="preset-grid">'+names.map(name=>{
      const preset=PRESETS[name];
      const swatch=preset.cBg2?'linear-gradient(135deg,'+preset.cBg+','+preset.cBg2+')':preset.cBg;
      return '<button type="button" class="preset-card" data-preset="'+esc(name)+'"><span class="preset-swatch" aria-hidden="true" style="background:'+swatch+';color:'+preset.cAccent+'"></span><span>'+esc(name)+'</span></button>';
-   }).join('')+'</div></section>').join('')+
-  H('Colors')+'<div class="g">'+two(C('cText','Text'),C('cAccent','Headings'))+two(C('cMuted','Small text'),C('bColor','Frame'))+'</div>'+
+  }).join('')+'</div>';
+  const tabs=[['looks','Styles'],['edit','Edit part'],['add','Add items'],['page','Page settings']];
+  return '<div class="tabbar">'+tabs.map(t=>'<button type="button" data-tab="'+t[0]+'" aria-pressed="'+(t[0]==='looks')+'">'+t[1]+'</button>').join('')+'</div>'+
+
+  '<div class="pane" data-pane="looks"><h3>Choose a cover style</h3>'+styleCards(quickStyles)+
+  '<details class="style-options"><summary>More cover styles</summary>'+
+  presetGroups.map(([label,names])=>'<section class="preset-group"><h3>'+label+'</h3>'+
+    styleCards(names.filter(name=>!quickStyles.includes(name)))+'</section>').join('')+'</details>'+
+  '<details class="style-options"><summary>Customize colors, background and frame</summary>'+  H('Colors')+'<div class="g">'+two(C('cText','Text'),C('cAccent','Headings'))+two(C('cMuted','Small text'),C('bColor','Frame'))+'</div>'+
   H('Background')+'<div class="g">'+Sel('bgType','Type',[['solid','Plain color'],['gradient','Gradient'],['dots','Dots'],['grid','Graph grid'],['lines','Diagonal lines']])+two(C('cBg','Color'),C('cBg2','Second color'))+
   D('Fine-tune background',R('bgAngle','Gradient angle',0,360,'°')+C('pColor','Pattern color')+R('pSize','Pattern spacing',8,80)+R('pOpacity','Pattern strength',2,60,'%'))+'</div>'+
   H('Frame')+'<div class="g">'+Sel('border','Frame style',[['none','No frame'],['solid','Solid'],['double','Double'],['dashed','Dashed'],['dotted','Dotted']])+R('bWidth','Thickness',0,12)+R('bRadius','Rounded corners',0,60)+R('oWidth','Second outer frame (0 = off)',0,16)+
-  D('More frame options',R('bInset','Distance from edge',0,90)+Sel('oStyle','Outer frame style',['solid','double','dashed','dotted'])+R('oInset','Outer frame distance',0,120)+R('oRadius','Outer frame corners',0,80)+C('oColor','Outer frame color')+K('fFillOn','Fill inside the frame')+C('fFill','Fill color')+R('fShadow','Shadow',0,40)+K('band','Color band behind college name'))+'</div></div>'+
+  D('More frame options',R('bInset','Distance from edge',0,90)+Sel('oStyle','Outer frame style',['solid','double','dashed','dotted'])+R('oInset','Outer frame distance',0,120)+R('oRadius','Outer frame corners',0,80)+C('oColor','Outer frame color')+K('fFillOn','Fill inside the frame')+C('fFill','Fill color')+R('fShadow','Shadow',0,40)+K('band','Color band behind college name'))+'</div></details></div>'+
 
   '<div class="pane" data-pane="edit" hidden><div class="hint">👆 Tap any part of the cover page to edit it, or pick it here.</div>'+
   '<div class="g"><label class="f"><span>Editing: <b id="selName"></b></span><select id="elSel">'+EL_OPTS.map(o=>'<option value="'+o[0]+'">'+o[1]+'</option>').join('')+'</select></label>'+
@@ -652,16 +663,4 @@ function DESIGN(){
   H('Logo')+Sel('logoPos','Placement',[['below','Above college details'],['left','Left of details'],['right','Right of details']])+Sel('logoShape','Shape',[['none','Original'],['round','Rounded'],['circle','Circle']])+R('logoSize','Size',50,400)+K('watermark','Show logo faintly behind everything')+
   D('Watermark settings',R('wmSize','Watermark size',100,700)+R('wmOpacity','Watermark visibility',0,30,'%'))+
   '<label class="btn" style="text-align:center">Upload a different logo<input id="logoFile" type="file" accept="image/*" hidden></label><button type="button" id="logoDel">Remove logo</button>'+
-  H('Wording')+D('Change college text and labels',T('uni','College name')+T('address','College address')+T('session','Session / year')+T('dept','Department / school')+T('docType','Assignment label')+T('assignNo','Assignment number')+T('subtitle','Subtitle')+T('dateLabel','Date label')+T('stuHead','Student heading')+T('teaHead','Teacher heading'))+
-  H('Save and load designs')+'<p class="lead">Save your layout and details as an editable design file. Use Print / Save as PDF for a finished cover.</p><p id="fileStatus" class="file-status" role="status"></p><button type="button" id="dsSave">⬇ Save my design file</button><label class="btn" style="text-align:center">Load a saved design<input id="dsLoad" type="file" accept=".json,application/json" hidden></label><button type="button" id="dsReset">↺ Reset design (keeps your details)</button></div></div>';
-}
-
-document.querySelectorAll('.steps button').forEach((button,i)=>{
-  button.addEventListener('click',()=>go(i+1));
-});
-buildPanel();
-document.querySelectorAll('#panel input:not([type="checkbox"]):not([type="range"]):not([type="color"]):not([type="file"]),#panel textarea').forEach(i=>{i.setAttribute('autocomplete','off');});
-render();
-</script>
-</body>
-</html>
+  H('Wording')+D('Change college text and labels',T('uni','College name')+T('address','College address')+T('session','Session / year')+T('dept','Department / school')+T('docType','Assignment label')+T('assignNo','Assignment number')+T('subtitle','Subtitle')+T('dateLabel','Date label')+T('stuHead','Student heading')+T('teaHead','Teacher heading'))
