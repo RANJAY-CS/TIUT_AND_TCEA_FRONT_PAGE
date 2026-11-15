@@ -663,4 +663,16 @@ function DESIGN(){
   H('Logo')+Sel('logoPos','Placement',[['below','Above college details'],['left','Left of details'],['right','Right of details']])+Sel('logoShape','Shape',[['none','Original'],['round','Rounded'],['circle','Circle']])+R('logoSize','Size',50,400)+K('watermark','Show logo faintly behind everything')+
   D('Watermark settings',R('wmSize','Watermark size',100,700)+R('wmOpacity','Watermark visibility',0,30,'%'))+
   '<label class="btn" style="text-align:center">Upload a different logo<input id="logoFile" type="file" accept="image/*" hidden></label><button type="button" id="logoDel">Remove logo</button>'+
-  H('Wording')+D('Change college text and labels',T('uni','College name')+T('address','College address')+T('session','Session / year')+T('dept','Department / school')+T('docType','Assignment label')+T('assignNo','Assignment number')+T('subtitle','Subtitle')+T('dateLabel','Date label')+T('stuHead','Student heading')+T('teaHead','Teacher heading'))
+  H('Wording')+D('Change college text and labels',T('uni','College name')+T('address','College address')+T('session','Session / year')+T('dept','Department / school')+T('docType','Assignment label')+T('assignNo','Assignment number')+T('subtitle','Subtitle')+T('dateLabel','Date label')+T('stuHead','Student heading')+T('teaHead','Teacher heading'))+
+  H('Save and load designs')+'<p class="lead">Save your layout and details as an editable design file. Use Print / Save as PDF for a finished cover.</p><p id="fileStatus" class="file-status" role="status"></p><button type="button" id="dsSave">⬇ Save my design file</button><label class="btn" style="text-align:center">Load a saved design<input id="dsLoad" type="file" accept=".json,application/json" hidden></label><button type="button" id="dsReset">↺ Reset design (keeps your details)</button></div></div>';
+}
+
+document.querySelectorAll('.steps button').forEach((button,i)=>{
+  button.addEventListener('click',()=>go(i+1));
+});
+buildPanel();
+document.querySelectorAll('#panel input:not([type="checkbox"]):not([type="range"]):not([type="color"]):not([type="file"]),#panel textarea').forEach(i=>{i.setAttribute('autocomplete','off');});
+render();
+</script>
+</body>
+</html>
