@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-L3F2txUr2xTF3gNrvRG7h/UUmdus/xuhrrtXmVqfjKA='; script-src-attr 'none'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data:; connect-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; media-src 'none'; manifest-src 'none'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-PTzSiJ8G9dZLyVG37nX84jlhrDt/jsUPZsrUcHOqlNk='; script-src-attr 'none'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data:; connect-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; media-src 'none'; manifest-src 'none'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Assignment Cover Page Maker</title>
@@ -213,7 +213,9 @@ summary { cursor:pointer; padding:11px 0; font-weight:600; font-size:14px }
 [data-institution="tcea"],#tceaChoice button { -webkit-tap-highlight-color:transparent }
 #pdfStatus:empty { display:none }
 #closeTceaChoice,#closeOutput { margin-top:14px }
-#outputDialog .creator-credit { margin:16px 0 0; text-align:center; font-size:13px; color:var(--muted) }
+#tceaPaperStatus { margin:0; text-align:center; font-size:13px; color:var(--muted) }
+#tceaPaperStatus:not(:empty) { margin-top:14px }
+.creator-credit { margin:16px 0 0; text-align:center; font-size:13px; color:var(--muted) }
 .export-stage { display:block!important; position:fixed!important; left:-10000px; top:0; width:850px; height:1150px }
 @media print { #tceaChoice,#outputDialog { display:none!important } }
 </style>
@@ -230,6 +232,8 @@ summary { cursor:pointer; padding:11px 0; font-weight:600; font-size:14px }
     <button type="button" id="tceaFront" class="primary">Assignment Front Page</button>
     <button type="button" id="tceaPaper">Assignment Paper</button>
   </div>
+  <p id="tceaPaperStatus" role="status"></p>
+  <p id="tceaPaperCredit" hidden class="creator-credit">Created by <strong>Ranjay Das</strong><br>First-year B.Tech CSE (Core)<br>Techno India University Tripura</p>
   <button type="button" id="closeTceaChoice">Back</button>
 </dialog>
 <dialog id="outputDialog" aria-labelledby="outputTitle">
@@ -762,7 +766,11 @@ panel.addEventListener('click',e=>{
     $('coverDesign').open=false;
     $('coverDesign').querySelector('summary').focus({preventScroll:true});
   }
-  else if(b.dataset.institution==='tcea')$('tceaChoice').showModal();
+  else if(b.dataset.institution==='tcea'){
+    $('tceaPaperStatus').textContent='';
+    $('tceaPaperCredit').hidden=true;
+    $('tceaChoice').showModal();
+  }
   else if(b.dataset.institution)chooseInstitution(b.dataset.institution);
   else if(b.dataset.go)go(Number(b.dataset.go));
  
@@ -996,6 +1004,8 @@ $('tceaPaper').addEventListener('click',()=>{
   document.body.append(link);
   link.click();
   link.remove();
+  $('tceaPaperStatus').textContent='Download started.';
+  $('tceaPaperCredit').hidden=false;
   setTimeout(()=>URL.revokeObjectURL(url),60000);
 });
 const outputDialog=$('outputDialog');
