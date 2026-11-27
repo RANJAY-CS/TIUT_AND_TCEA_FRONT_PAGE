@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-FvEVsxANuRh00wX7Rsxogw5uL1OdqBZIjKHMH/3m/3E='; script-src-attr 'none'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data:; connect-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; media-src 'none'; manifest-src 'none'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-8OWvonEqs7A57rssiKlBo0qNTyurKUoTozpzkW9gLGk='; script-src-attr 'none'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data:; connect-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; media-src 'none'; manifest-src 'none'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Assignment Cover Page Maker</title>
@@ -1124,7 +1124,7 @@ window.addEventListener('pointermove',event=>{
   if(!move.moved){
     if(Math.hypot(x,y)<5)return;
     move.moved=true;
-    if(dragPaper.contains(event.target)){
+    if(event.pointerType==='mouse'&&dragPaper.contains(event.target)){
       try{dragPaper.setPointerCapture(event.pointerId);}catch{}
     }
   }
@@ -1156,7 +1156,9 @@ function finishDrag(event){
 }
 window.addEventListener('pointerup',finishDrag);
 window.addEventListener('pointercancel',finishDrag);
-dragPaper.addEventListener('lostpointercapture',finishDrag);
+dragPaper.addEventListener('lostpointercapture',event=>{
+  if(event.target===dragPaper)finishDrag(event);
+});
 dragPaper.addEventListener('click',event=>{
   if(!suppressPreviewClick)return;
   suppressPreviewClick=false;
