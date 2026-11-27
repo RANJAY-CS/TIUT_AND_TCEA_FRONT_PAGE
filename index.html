@@ -262,7 +262,7 @@ function designPicker(){
     '<option value="'+id+'">'+esc(design.name)+'</option>').join('');
   return '<label class="f design-picker"><span>Cover design</span><select id="coverDesign">'+
     '<option value="">Blank cover</option><optgroup label="Original designs">'+options(ORIGINAL_DESIGNS)+
-    '</optgroup><optgroup label="PRE DESIGNS">'+options(ZIP_DESIGNS)+'</optgroup></select></label>';
+    '</optgroup><optgroup label="TIUT designs from your ZIP">'+options(ZIP_DESIGNS)+'</optgroup></select></label>';
 }
 function applyDesign(id){
   if(!DESIGN_IDS.includes(id))return;
