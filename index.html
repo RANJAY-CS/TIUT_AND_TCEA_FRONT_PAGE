@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-tdg1EMHS/PYLw2VfLEsR8sooerbdcpy7c68TWKAQmKI='; script-src-attr 'none'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data:; connect-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; media-src 'none'; manifest-src 'none'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-FvEVsxANuRh00wX7Rsxogw5uL1OdqBZIjKHMH/3m/3E='; script-src-attr 'none'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data:; connect-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; media-src 'none'; manifest-src 'none'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Assignment Cover Page Maker</title>
@@ -323,7 +323,7 @@ const DEFAULT_COVER={
   fHead:'Georgia',fBody:'Arial',sUni:30,sDept:16,sType:20,sTitle:30,sCourse:18,sHead:17,sBody:15,
   cText:'#20242c',cAccent:'#20242c',border:'none',bColor:'#20242c',infoOrder:'stuFirst',
   docType:'',dateLabel:'Submission date',
-  stuHead:'Submitted by',stu:[{l:'Name',v:''},{l:'Enrollment No.',v:''},{l:'Program',v:''},{l:'Semester',v:''}],
+  registrationFieldVersion:1,stuHead:'Submitted by',stu:[{l:'Name',v:''},{l:'Enrollment No.',v:''},{l:'Registration No.',v:''},{l:'Program',v:''},{l:'Semester',v:''}],
   teaHead:'Submitted to',tea:[{l:'Name',v:''},{l:'Designation',v:''},{l:'Department',v:''}]
 };
 const coverFormats=['universal','tiut','tcea'];
@@ -418,6 +418,12 @@ const SEC=(()=>{
         else if(typeof d==='number')t[k]=num(v,d);
         else if(typeof d==='string'&&typeof v==='string')t[k]=v.slice(0,2000);}
     });
+    if(Array.isArray(raw.stu)&&raw.registrationFieldVersion!==1&&t.stu.length<30&&
+      !t.stu.some(row=>/^registration (?:no\.?|number)$/i.test(row.l.trim()))){
+      const enrollment=t.stu.findIndex(row=>row.l==='Enrollment No.');
+      t.stu.splice(enrollment<0?t.stu.length:enrollment+1,0,{l:'Registration No.',v:''});
+    }
+    t.registrationFieldVersion=1;
     return t;
   }
   return{merge,NAME,validLogo};
@@ -446,7 +452,7 @@ const fieldExamples={
   courseCode:'Example: CS101', title:'Example: Arrays and functions'
 };
 const rowExamples={
-  Name:'Example: Alex Das', 'Enrollment No.':'Example: 2026001',
+  Name:'Example: Alex Das', 'Enrollment No.':'Example: 2026001', 'Registration No.':'Example: REG2026001',
   Program:'Example: B.Tech CSE', Semester:'Example: 1st',
   Designation:'Example: Assistant Professor', Department:'Example: Computer Science'
 };
@@ -643,7 +649,7 @@ function render(printing=false){
     r.map((x,i)=>{
       const hl=!!(x.l&&x.l.trim()),val=x.v?esc(x.v):line,m=tc?'7px 0':'5px 0';
       if(!hl)return'<div style="margin:'+m+';font-size:'+s.sBody+'px;'+(!tc&&i===0?'font-weight:700;':'')+'">'+val+'</div>';
-      const keepInline=group==='Student'&&x.l==='Enrollment No.';
+      const keepInline=group==='Student'&&['Enrollment No.','Registration No.'].includes(x.l);
       return'<div style="margin:'+m+';font-size:'+s.sBody+'px'+(keepInline?';white-space:nowrap':'')+'">'+(tc?esc(x.l)+': ':'<b>'+esc(x.l)+':</b> ')+val+'</div>';
     }).join('')+'</div>';
   }
