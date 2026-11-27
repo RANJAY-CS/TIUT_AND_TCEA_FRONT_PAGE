@@ -175,48 +175,6 @@ summary { cursor:pointer; padding:11px 0; font-weight:600; font-size:14px }
   details { background:var(--surface); box-shadow:var(--raised); border-radius:12px }
   .hint,.chips .k { background:var(--surface); box-shadow:var(--inset); border-radius:10px; padding:8px }
   #previewArea { margin:12px 16px 16px; border:1px solid var(--line); border-radius:18px; box-shadow:var(--inset) }
-  .design-picker #coverDesign {
-    background:linear-gradient(145deg,#ffffffcd,#e9ebf8c9);
-    border-color:#fff;
-    border-radius:18px;
-    box-shadow:inset 0 1px 2px #fff,0 4px 12px #354a7124;
-    min-height:46px;
-    padding-inline:14px;
-  }
-  @supports (appearance:base-select) and selector(::picker(select)) {
-    #coverDesign,#coverDesign::picker(select) { appearance:base-select }
-    #coverDesign { align-items:center; cursor:pointer }
-    #coverDesign::picker-icon { color:var(--accent); margin-inline-start:auto }
-    #coverDesign::picker(select) {
-      max-block-size:min(420px,54dvh);
-      max-inline-size:calc(100vw - 28px);
-      padding:8px;
-      overflow:auto;
-      overscroll-behavior:contain;
-      border:1px solid #ffffffd9;
-      border-radius:22px;
-      color:var(--ink);
-      background:linear-gradient(140deg,#ffffffed,#e2e8fae8);
-      box-shadow:inset 0 1px 0 #fff,0 14px 32px #26385430;
-      backdrop-filter:blur(12px) saturate(135%);
-    }
-    #coverDesign optgroup { padding-block:5px; color:var(--muted); font-size:13px }
-    #coverDesign option {
-      min-height:42px;
-      padding:8px 10px;
-      border-radius:13px;
-      color:var(--ink);
-      font-size:15px;
-      white-space:normal;
-    }
-    #coverDesign option:checked {
-      background:#d9d9faad;
-      color:#34257d;
-      font-weight:650;
-    }
-    #coverDesign option:hover,#coverDesign option:focus-visible { background:#ffffffb5 }
-    #coverDesign option::checkmark { color:var(--accent) }
-  }
   @media (max-width:760px) {
     .view-switch { gap:8px; padding-block:10px; box-shadow:var(--inset) }
     #previewArea { margin:12px }
