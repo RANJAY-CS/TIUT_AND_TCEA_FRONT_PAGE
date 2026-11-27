@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-wcyzAJkXdYSmpxMuDvyX+p9FN3o5CKuFk/r0+Md6ie8='; script-src-attr 'none'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data:; connect-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; media-src 'none'; manifest-src 'none'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-tdg1EMHS/PYLw2VfLEsR8sooerbdcpy7c68TWKAQmKI='; script-src-attr 'none'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data:; connect-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; media-src 'none'; manifest-src 'none'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Assignment Cover Page Maker</title>
@@ -323,7 +323,7 @@ const DEFAULT_COVER={
   fHead:'Georgia',fBody:'Arial',sUni:30,sDept:16,sType:20,sTitle:30,sCourse:18,sHead:17,sBody:15,
   cText:'#20242c',cAccent:'#20242c',border:'none',bColor:'#20242c',infoOrder:'stuFirst',
   docType:'',dateLabel:'Submission date',
-  stuHead:'Submitted by',stu:[{l:'Name',v:''},{l:'Roll / Enrollment No.',v:''},{l:'Program',v:''},{l:'Semester',v:''}],
+  stuHead:'Submitted by',stu:[{l:'Name',v:''},{l:'Enrollment No.',v:''},{l:'Program',v:''},{l:'Semester',v:''}],
   teaHead:'Submitted to',tea:[{l:'Name',v:''},{l:'Designation',v:''},{l:'Department',v:''}]
 };
 const coverFormats=['universal','tiut','tcea'];
@@ -401,7 +401,10 @@ const SEC=(()=>{
     Object.keys(raw).forEach(k=>{
       if(!ALLOWED.has(k))return;
       const v=raw[k];
-      if(k==='stu'||k==='tea'){if(Array.isArray(v))t[k]=rows(v);}
+      if(k==='stu'||k==='tea'){if(Array.isArray(v))t[k]=rows(v).map(row=>{
+        if(k==='stu'&&row.l==='Roll / Enrollment No.')row.l='Enrollment No.';
+        return row;
+      });}
       else if(k==='customFonts'){if(Array.isArray(v))t[k]=v.filter(x=>nm(x)).slice(0,30);}
       else if(k==='el')t.el=cleanEl(v);
       else if(k==='texts')t.texts=cleanTexts(v);
@@ -443,7 +446,7 @@ const fieldExamples={
   courseCode:'Example: CS101', title:'Example: Arrays and functions'
 };
 const rowExamples={
-  Name:'Example: Alex Das', 'Roll / Enrollment No.':'Example: 2026001',
+  Name:'Example: Alex Das', 'Enrollment No.':'Example: 2026001',
   Program:'Example: B.Tech CSE', Semester:'Example: 1st',
   Designation:'Example: Assistant Professor', Department:'Example: Computer Science'
 };
@@ -632,17 +635,21 @@ function render(printing=false){
   const line='<span style="display:inline-block;width:150px;border-bottom:1px solid var(--mu)"></span>';
   function blk(h,rs,ta,group){
     const r=rs.filter(x=>x.on!==false&&(x.l||x.v));if(!r.length||s['show'+group]===false)return'';
-    const hs=tc?'font:400 '+s.sHead+'px/1.2 '+hf+';color:var(--ac);text-decoration:underline;text-underline-offset:3px;margin-bottom:10px;':'font:700 '+s.sHead+'px '+hf+';color:var(--ac);border-bottom:1px solid var(--mu);padding-bottom:4px;margin-bottom:8px;display:inline-block;';
-    return'<div data-el="'+(group==='Student'?'stu':'tea')+'" style="text-align:'+ta+';'+(s.infoLayout==='side'?'flex:1 1 0;min-width:0;'+(group==='Teacher'?'border-left:1.5px solid var(--mu);padding-left:22px;':'padding-right:22px;'):'')+'">'+(h?'<div style="'+hs+'">'+esc(h)+'</div>':'')+
+    const standard=/^submitted (by|to)$/i.test(h.trim());
+    const hs='font:'+(tc?400:700)+' '+s.sHead+'px/1.25 '+hf+
+      ';color:var(--ac);text-decoration:underline;text-underline-offset:3px;margin-bottom:9px'+
+      (standard?';white-space:nowrap':'')+';';
+    return'<div data-el="'+(group==='Student'?'stu':'tea')+'" style="text-align:'+ta+';'+(s.infoLayout==='side'?'flex:1 1 0;min-width:0;'+(group==='Teacher'?'border-left:1.5px solid var(--mu);padding-left:22px;':'padding-right:22px;'):'')+'">'+(h?'<div data-submission-heading style="'+hs+'">'+esc(h)+'</div>':'')+
     r.map((x,i)=>{
       const hl=!!(x.l&&x.l.trim()),val=x.v?esc(x.v):line,m=tc?'7px 0':'5px 0';
       if(!hl)return'<div style="margin:'+m+';font-size:'+s.sBody+'px;'+(!tc&&i===0?'font-weight:700;':'')+'">'+val+'</div>';
-      return'<div style="margin:'+m+';font-size:'+s.sBody+'px">'+(tc?esc(x.l)+': ':'<b>'+esc(x.l)+':</b> ')+val+'</div>';
+      const keepInline=group==='Student'&&x.l==='Enrollment No.';
+      return'<div style="margin:'+m+';font-size:'+s.sBody+'px'+(keepInline?';white-space:nowrap':'')+'">'+(tc?esc(x.l)+': ':'<b>'+esc(x.l)+':</b> ')+val+'</div>';
     }).join('')+'</div>';
   }
   const side=s.infoLayout==='side';
   const stu=blk(s.stuHead,s.stu,side?'left':a,'Student'),tea=blk(s.teaHead,s.tea,side?'left':a,'Teacher');
-  const info='<section style="display:flex;'+(side?'justify-content:space-between;gap:0':'flex-direction:column;gap:'+(tc?30:22)+'px;align-items:'+fa)+'">'+(s.infoOrder==='teaFirst'?tea+stu:stu+tea)+'</section>';
+  const info='<section style="display:flex;'+(side?'justify-content:space-between;align-items:stretch;gap:0':'flex-direction:column;gap:'+(tc?30:22)+'px;align-items:'+fa)+'">'+(s.infoOrder==='teaFirst'?tea+stu:stu+tea)+'</section>';
   const dv=s.date?esc(fmtDate(s.date,tc)):(s.datePlaceholder?esc(s.datePlaceholder):line);
   const dt=s.showDate!==false&&(s.date||s.dateLabel||s.datePlaceholder)?'<div data-el="date" style="text-align:'+a+';font-size:'+s.sBody+'px;'+(tc?'':'font-weight:700')+'">'+(s.dateLabel?esc(s.dateLabel)+': ':'')+dv+'</div>':'';
   const bd=s.border==='none'?'border:0;':'border:'+s.bWidth+'px '+s.border+' '+s.bColor+';';
@@ -1017,6 +1024,10 @@ async function createCoverPdf(){
       target.removeAttribute('class');
       target.style.cssText=Array.from(style,name=>name+':'+style.getPropertyValue(name)).join(';');
       target.style.outline='none';
+      if(node.hasAttribute('data-submission-heading')){
+        target.style.width='auto';
+        target.style.height='auto';
+      }
     });
     Object.assign(copy.style,{transform:'none',boxShadow:'none',margin:'0'});
     markup=new XMLSerializer().serializeToString(copy);
