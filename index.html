@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-TuaUEnESCABiKO16vMNnR/7rs6DMuYRUBV7SwWCI/uQ='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data:; connect-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; media-src 'none'; manifest-src 'none'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-wcyzAJkXdYSmpxMuDvyX+p9FN3o5CKuFk/r0+Md6ie8='; script-src-attr 'none'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data:; connect-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; media-src 'none'; manifest-src 'none'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Assignment Cover Page Maker</title>
@@ -212,6 +212,7 @@ summary { cursor:pointer; padding:11px 0; font-weight:600; font-size:14px }
 #outputDialog::backdrop { background:#222d4355 }
 #pdfStatus:empty { display:none }
 #closeOutput { margin-top:14px }
+#outputDialog .creator-credit { margin:16px 0 0; text-align:center; font-size:13px; color:var(--muted) }
 .export-stage { display:block!important; position:fixed!important; left:-10000px; top:0; width:850px; height:1150px }
 @media print { #outputDialog { display:none!important } }
 </style>
@@ -227,7 +228,7 @@ summary { cursor:pointer; padding:11px 0; font-weight:600; font-size:14px }
   <div class="two"><button type="button" id="printCover">Print</button>
   <button type="button" id="saveCover" class="primary">Save PDF</button></div>
   <p id="pdfStatus" role="status"></p>
-  <button type="button" id="closeOutput">Close</button>
+  <button type="button" id="closeOutput">Close</button><p class="creator-credit">Created by <strong>Ranjay Das</strong><br>First-year B.Tech CSE (Core)<br>Techno India University Tripura</p>
 </dialog>
 <nav class="view-switch" aria-label="Workspace view">
   <button type="button" data-view-button="editor" aria-pressed="true">Editor</button>
@@ -958,6 +959,9 @@ document.querySelectorAll('[data-view-button]').forEach(button=>{
   button.addEventListener('click',()=>setView(button.dataset.viewButton));
 });
 const outputDialog=$('outputDialog');
+outputDialog.addEventListener('cancel',event=>{
+  if($('saveCover').disabled)event.preventDefault();
+});
 $('print').addEventListener('click',()=>{
   $('pdfStatus').textContent='';
   outputDialog.showModal();
@@ -1022,6 +1026,7 @@ async function createCoverPdf(){
   }
   const svg='<svg xmlns="http://www.w3.org/2000/svg" width="'+width*2+'" height="'+height*2+'" viewBox="0 0 '+width+' '+height+'">'+
     '<foreignObject width="'+width+'" height="'+height+'">'+markup+'</foreignObject></svg>';
+  if(svg.length>32*1024*1024)throw Error('Cover is too large for direct PDF export');
   const image=new Image();
   image.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
   await image.decode();
@@ -1039,7 +1044,8 @@ async function createCoverPdf(){
 
 $('saveCover').addEventListener('click',async ()=>{
   const button=$('saveCover'),status=$('pdfStatus'),filename='Assignment-Cover.pdf';
-  button.disabled=true;
+  const controls=[button,$('printCover'),$('closeOutput')];
+  controls.forEach(control=>{control.disabled=true;});
   status.textContent='Preparing PDF…';
   try{
     let handle;
@@ -1068,7 +1074,7 @@ $('saveCover').addEventListener('click',async ()=>{
     }
   }catch{
     status.textContent='Direct PDF saving is unavailable here. Choose Print, then Save as PDF.';
-  }finally{button.disabled=false;}
+  }finally{controls.forEach(control=>{control.disabled=false;});}
 });
 
 
