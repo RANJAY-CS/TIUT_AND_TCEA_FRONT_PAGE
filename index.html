@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-MdtKqG+W/XW6MG6/xCa14Rznp4cdUxuQBM/MtTM7vFs='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data:; connect-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; media-src 'none'; manifest-src 'none'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-vY72QkIbvL1/u100aQ/tpHwI4/MoKANbTEryFqUecg4='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data:; connect-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; media-src 'none'; manifest-src 'none'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Assignment Cover Page Maker</title>
@@ -101,7 +101,16 @@ summary { cursor:pointer; padding:11px 0; font-weight:600; font-size:14px }
 .btn:has(input[type=file]) { position:relative; display:block; text-align:center }
 .btn input[type=file][hidden] { display:block!important; opacity:0; position:absolute; inset:0; width:100%; cursor:pointer }
 .tabbar { margin-bottom:14px }
-.design-picker { margin-bottom:16px }
+.design-picker { margin:0 0 16px }
+.design-picker summary { position:relative; display:grid; gap:2px; padding-inline-end:26px }
+.design-picker summary::after { content:""; position:absolute; right:5px; top:50%; width:8px; height:8px; border:solid var(--accent); border-width:0 2px 2px 0; transform:translateY(-65%) rotate(45deg) }
+.design-picker[open] summary::after { transform:translateY(-25%) rotate(225deg) }
+.design-picker summary small,.design-group b { color:var(--muted); font-size:12px }
+.design-options { display:grid; gap:8px; max-height:min(240px,35dvh); padding:8px; overflow:auto; overscroll-behavior:contain; border-radius:10px; box-shadow:var(--inset) }
+.design-group { display:grid; gap:4px }
+.design-group b { padding:4px 8px 0 }
+.design-options button { width:100%; box-shadow:none; text-align:left; font-size:14px }
+.design-options button[aria-pressed="true"] { color:var(--accent); background:var(--soft); border-color:var(--accent); font-weight:650 }
 #tiutSchool { margin-bottom:14px }
 #boldPart { font-weight:700 }
 #boldPart[aria-pressed="true"] { color:var(--accent); background:var(--soft); box-shadow:var(--inset) }
@@ -259,11 +268,15 @@ function chooseInstitution(id){
 }
 const DESIGN_IDS=['',...Object.keys(ORIGINAL_DESIGNS),...Object.keys(ZIP_DESIGNS)];
 function designPicker(){
+  const button=(id,name)=>'<button type="button" data-cover-design="'+id+
+    '" aria-pressed="false">'+esc(name)+'</button>';
   const options=designs=>Object.entries(designs).map(([id,design])=>
-    '<option value="'+id+'">'+esc(design.name)+'</option>').join('');
-  return '<label class="f design-picker"><span>Cover design</span><select id="coverDesign">'+
-    '<option value="">Blank cover</option><optgroup label="Original designs">'+options(ORIGINAL_DESIGNS)+
-    '</optgroup><optgroup label="TIUT Cover Designs">'+options(ZIP_DESIGNS)+'</optgroup></select></label>';
+    button(id,design.name)).join('');
+  return '<details id="coverDesign" class="design-picker"><summary><small>Cover design</small>'+
+    '<span id="coverDesignName">Blank cover</span></summary><div class="design-options">'+button('','Blank cover')+
+    '<div class="design-group" role="group" aria-label="Original designs"><b>Original designs</b>'+options(ORIGINAL_DESIGNS)+'</div>'+
+    '<div class="design-group" role="group" aria-label="TIUT Cover Designs"><b>TIUT Cover Designs</b>'+options(ZIP_DESIGNS)+'</div>'+
+    '</div></details>';
 }
 function applyDesign(id){
   if(!DESIGN_IDS.includes(id))return;
@@ -475,7 +488,10 @@ function buildPanel() {
 }
 function rows(){lists();$('stuRows').innerHTML=rowsHTML('stu');$('teaRows').innerHTML=rowsHTML('tea');}
 function sync(){
-  $('coverDesign').value=S.designId;
+  $('coverDesignName').textContent=(ORIGINAL_DESIGNS[S.designId]||ZIP_DESIGNS[S.designId])?.name||'Blank cover';
+  $('coverDesign').querySelectorAll('[data-cover-design]').forEach(button=>{
+    button.setAttribute('aria-pressed',String(button.dataset.coverDesign===S.designId));
+  });
   fillEl();
   const schoolPicker=$('tiutSchool');
   schoolPicker.hidden=S.format!=='tiut';
@@ -621,7 +637,12 @@ panel.addEventListener('input',e=>{
 });
 panel.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
-  if(b.dataset.institution)chooseInstitution(b.dataset.institution);
+  if(Object.hasOwn(b.dataset,'coverDesign')){
+    if(S.designId!==b.dataset.coverDesign)applyDesign(b.dataset.coverDesign);
+    $('coverDesign').open=false;
+    $('coverDesign').querySelector('summary').focus({preventScroll:true});
+  }
+  else if(b.dataset.institution)chooseInstitution(b.dataset.institution);
   else if(b.dataset.go)go(Number(b.dataset.go));
  
  
@@ -652,7 +673,6 @@ panel.addEventListener('click',e=>{
   else if(b.id==='dsReset'){fileReadId++;const n=newCover();Object.assign(n,{format:S.format,institutionChosen:S.institutionChosen,uni:S.uni,address:S.address,session:S.session,school:S.school,dept:S.dept,logo:S.logo});['stu','tea','title','subtitle','courseTitle','courseCode','date','assignNo','docType','showCourseTitle','showCourseCode','showTitle','showDate','showTeacher','showStudent'].forEach(k=>{if(S[k]!==undefined)n[k]=S[k];});S=n;rows();sync();render();save();}
 });
 panel.addEventListener('change',e=>{
-  if(e.target.id==='coverDesign'){applyDesign(e.target.value);return;}
   if(e.target.id==='dsLoad'&&e.target.files[0]){
     const readId=++fileReadId;
     const file=e.target.files[0],status=$('fileStatus'),r=new FileReader();
